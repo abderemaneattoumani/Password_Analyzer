@@ -171,8 +171,13 @@ def build_dataset(rockyou_path, sample_size=50000):
 
 
 if __name__ == "__main__":
-    df = build_dataset(r"E:\Password_Analyzer\data\raw\rockyou.txt", sample_size=50000)
+    import os, sys
+    RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    SOURCE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(RACINE, "data", "raw", "rockyou.txt")
+    SORTIE = os.path.join(RACINE, "data", "processed", "passwords_features.csv")
+    os.makedirs(os.path.dirname(SORTIE), exist_ok=True)
+    df = build_dataset(SOURCE, sample_size=50000)
     
     # Sauvegarde
-    df.to_csv(r"E:\Password_Analyzer\data\processed\passwords_features.csv", index=False)
+    df.to_csv(SORTIE, index=False)
     print(f"\nDataset sauvegardé ! {len(df):,} mots de passe avec {len(df.columns)} features")

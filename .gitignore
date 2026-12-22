@@ -22,3 +22,6 @@ $RECYCLE.BIN/
 
 # Rapport PDF (généré automatiquement, pas besoin de le versionner)
 reports/rapport_final.pdf
+
+# Tests
+.pytest_cache/

@@ -500,7 +500,7 @@ def build_report(df_path, figures_path, output_path, model_results):
 if __name__ == "__main__":
     import joblib
 
-    BASE = r"E:\Password_Analyzer"
+    BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
     model_data = joblib.load(os.path.join(BASE, "models", "password_model.pkl"))
 

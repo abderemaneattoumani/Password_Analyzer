@@ -1,111 +1,51 @@
-# 🔐 Analyseur de Mots de Passe par IA
+# Password Analyzer
 
-![Python](https://img.shields.io/badge/Python-3.13.2-blue?logo=python)
-![ML](https://img.shields.io/badge/Machine%20Learning-Gradient%20Boosting-orange)
-![Dataset](https://img.shields.io/badge/Dataset-50K%20passwords-red)
-![Accuracy](https://img.shields.io/badge/Accuracy-66.94%25-green)
-[![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc/4.0/)
+Combien de temps votre mot de passe tiendrait-il ? Une IA qui a appris sur 14 millions de mots de passe volés essaie de le deviner, dans votre navigateur.
 
-Système d'analyse automatique de la robustesse des mots de passe 
-par intelligence artificielle, entraîné sur 50 000 mots de passe 
-réels issus de la fuite RockYou (2009).
+Page : https://abderemaneattoumani.github.io/Password_Analyzer/
 
-## 🎯 Objectifs
+## Ce que ça fait
 
-- Analyser la distribution de robustesse de mots de passe réels
-- Extraire des features pertinentes (longueur, composition, patterns)
-- Entraîner un modèle IA de classification (Gradient Boosting)
-- Identifier et corriger le Data Leakage
-- Générer un rapport PDF professionnel automatiquement
+- Pose chaque caractère sur un rouleau et montre son rang dans l'ordre où l'IA l'aurait essayé.
+- Estime le nombre d'essais nécessaires, puis le temps, selon la façon dont le site protège ses mots de passe.
+- Explique ce qui le rend devinable : mot courant, date, clavier, remplacement prévisible.
+- Mesure l'entropie, c'est-à-dire la part de hasard, et explique ce que c'est.
+- Donne des recommandations, en calculant avec l'IA ce que chaque changement rapporterait.
+- Vérifie, si vous le demandez, s'il est déjà dans une fuite connue (Have I Been Pwned).
+- Crée des mots de passe au hasard, avec le générateur sûr du navigateur.
 
-## 📊 Résultats clés
+## Vie privée
 
-| Métrique | Valeur |
-|---|---|
-| Dataset | 50 000 mots de passe (rockyou.txt) |
-| Features | 14 features extraites |
-| Modèle retenu | Gradient Boosting Classifier |
-| Accuracy (CV 5-fold) | 66.94% ± 0.18% |
-| Mots de passe faibles détectés | 76.8% du dataset |
+Le mot de passe ne quitte jamais la page et n'est pas enregistré. Pour la recherche dans les fuites, seuls les cinq premiers caractères de son empreinte SHA-1 partent, et uniquement après un clic. Le bilan téléchargé ne contient pas le mot de passe.
 
-> **Note sur l'accuracy :** Un score de 66.94% sur 5 classes 
-> (baseline aléatoire = 20%) est honnête et valide. 
-> Les premières versions atteignaient 100% — du au Data Leakage, 
-> identifié et corrigé.
+## Les modèles
 
-## 🗂️ Structure du projet
-```
-Password_Analyzer/
-├── data/samples/              # Échantillon anonymisé (sans mots de passe réels)
-├── interface/index.html       # Site web
-├── notebooks/                 # Jupyter Notebooks d'analyse
-├── src/
-│   ├── password_features.py   # Extraction de features
-│   ├── model_trainer.py       # Entraînement du modèle
-│   └── report_generator.py    # Génération du rapport PDF
-├── reports/figures/           # Graphiques générés
-├── requirements.txt
-└── README.md
-```
+**Celui qui devine** : une chaîne de Markov d'ordre 3, entraînée sur 14 037 646 mots de passe de la fuite RockYou (2009). Elle a été testée sur 286 483 autres, mis de côté avant l'entraînement : 62,4 % sont trouvés en moins de dix milliards d'essais. L'estimation finale garde le plus petit nombre d'essais entre ce modèle, zxcvbn et le rang dans la fuite.
 
-## 🚀 Installation et utilisation
+**Celui qui classe** : un Gradient Boosting sur 14 caractéristiques, entraîné sur 50 000 mots de passe. Il atteint 66,94 % sur cinq niveaux, là où le hasard ferait 20 %. La première version affichait 100 % : les réponses s'étaient glissées dans les données d'entraînement. La fuite a été trouvée et corrigée.
+
+## Limites
+
+Le résultat est une estimation. RockYou date de 2009 et contient surtout des mots de passe anglophones. Un mot de passe solide mais réutilisé sur plusieurs sites reste dangereux.
+
+## Refaire les modèles
+
+`rockyou.txt` n'est pas fourni. Placez-le dans `data/raw/`.
+
 ```bash
-# 1. Cloner le projet
-git clone https://github.com/abderemaneattoumani/Password_Analyzer.git
-cd Password_Analyzer
-
-# 2. Créer l'environnement virtuel
-python -m venv venv
-venv\Scripts\activate  # Windows
-# source venv/bin/activate  # Linux/Mac
-
-# 3. Installer les dépendances
 pip install -r requirements.txt
-
-# 4. Lancer l'analyse (nécessite rockyou.txt dans data/raw/)
-python src/password_features.py
-python src/model_trainer.py
-python src/report_generator.py
+python src/train_web_model.py data/raw/rockyou.txt     # modèle de Markov
+python src/password_features.py                        # caractéristiques
+python src/model_trainer.py                            # Gradient Boosting
+python src/export_classifier.py models/password_model.pkl
+npm test                                               # Node 20 ou plus
 ```
 
-## 🌐 Interface Web
-Ouvrir `interface/index.html` dans votre navigateur — aucune installation requise.
+## Fichiers
 
-## ☁️ Démonstration interactive
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/abderemaneattoumani/Password_Analyzer/blob/main/notebooks/04_demo_interactive.ipynb)
+- `docs/` : la page, sans aucune ressource extérieure
+- `src/` : entraînement et export des modèles, rapport PDF
+- `notebooks/` : l'étude d'origine
+- `tests/` : contrôle du moteur et du classement
 
-Le notebook Google Colab permet de tester l'analyseur 
-sans aucune installation locale.
-
-## 🧠 Concepts clés abordés
-
-- **Feature Engineering** — transformation d'une chaîne en vecteur numérique
-- **Data Leakage** — identification et correction d'une fuite de données
-- **Class Imbalance** — gestion du déséquilibre de classes (`class_weight='balanced'`)
-- **Cross-Validation** — évaluation fiable par validation croisée 5-fold
-- **Entropie** — mesure mathématique de l'imprévisibilité d'un mot de passe
-
-## 📈 Graphiques
-
-| Distribution | Importance des features |
-|---|---|
-| ![dist](reports/figures/01_distribution_robustesse.png) | ![feat](reports/figures/06_feature_importance.png) |
-
-## ⚙️ Stack technique
-
-| Outil | Rôle |
-|---|---|
-| Python 3.11 | Langage principal |
-| scikit-learn | Modèles ML |
-| pandas / numpy | Manipulation des données |
-| zxcvbn | Évaluation expert des mots de passe |
-| matplotlib / seaborn | Visualisations |
-| ReportLab | Génération PDF |
-
-## 👤 Auteur
-
-**Abderemane Attoumani**  
-GitHub : [@abderemaneattoumani](https://github.com/abderemaneattoumani)
-
----
-*Projet personnel — Cybersécurité & Machine Learning*
+zxcvbn est distribué par Dropbox sous licence MIT. Projet sous licence CC BY-NC 4.0. Abdérémane Attoumani.

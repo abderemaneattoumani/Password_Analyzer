@@ -264,7 +264,7 @@ def print_full_report(results):
 
 if __name__ == "__main__":
     
-    BASE_PATH = r"E:\Password_Analyzer"
+    BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     CSV_PATH = os.path.join(BASE_PATH, "data", "processed", "passwords_features.csv")
     FIGURES_PATH = os.path.join(BASE_PATH, "reports", "figures")
     MODELS_PATH = os.path.join(BASE_PATH, "models")
